@@ -1176,7 +1176,7 @@ const swEnd=e=>{
  requestAnimationFrame(()=>{li.style.transform='';r.classList.toggle('rv',open);S.swp=open?{i:+r.dataset.i,k:+r.dataset.k}:null});
 };
 stage.addEventListener('pointerup',swEnd);stage.addEventListener('pointercancel',swEnd);
-stage.addEventListener('contextmenu',e=>{if(e.target.closest('.prod'))e.preventDefault()});
+stage.addEventListener('contextmenu',e=>{if(e.target.closest('.prod,.seat,.tl'))e.preventDefault()});
 stage.addEventListener('click',e=>{
  if(swiped){swiped=false;return}
  if(lpFired){lpFired=false;if(!e.target.closest('[data-act="photo-close"],.smenu,.smscr'))return}
