@@ -675,8 +675,10 @@ function tblClass(id,ctx){
  }else{
   // fuera de «Todo el salón» las mesas dimmed se pintan con el color de ocupada
   const st=(ctx==='all')?t.status:(t.status==='bill'?'occ':t.status);
-  c.push('t-'+st);
-  if(mine)c.push('t-mine');
+  /* mesa mía aún sin abrir = Disponible: sin color, solo contorno */
+  const avail=mine&&st==='free';
+  c.push(avail?'t-res':'t-'+st);
+  if(mine&&!avail)c.push('t-mine');
   if(ctx==='mine'){ if(!mine){c.push('t-dim');dis=true} }
   if(ctx==='all'){ if(S.sel===id)c.push('t-cur') }
   if(ctx==='dar'){ if(!mine){c.push('t-dim');dis=true} if(S.giveSel.has(id))c.push('t-sel') }
@@ -1403,7 +1405,7 @@ function tblTap(id){
  if(S.mapMode==='dar'){S.giveSel.has(id)?S.giveSel.delete(id):S.giveSel.add(id);render();return}
  if(S.mapMode==='unir'){S.joinSel.has(id)?S.joinSel.delete(id):S.joinSel.add(id);render();return}
  const t=S.tables[id];
- if(t.owner==='me'&&t.status==='res'&&!t.join){S.dlg={t:'abrir',id,n:4};render();return}
+ if(t.owner==='me'&&(t.status==='res'||t.status==='free')&&!t.join){S.dlg={t:'abrir',id,n:4};render();return}
  if(t.owner==='me'){
   let name='Mesa '+id,pers=t.pers||4;
   if(t.join){const g=IDS.filter(x=>S.tables[x].join===t.join);name='Mesas '+list(g);}
