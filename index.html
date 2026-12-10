@@ -408,7 +408,8 @@ input{font:inherit;color:inherit}
 .th-sec h6{font-weight:500;font-size:14px;margin:0 0 8px 0}
 /* La Fiesta del Pato · 4 actos */
 .pt4{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;min-height:0}
-.pt-seats{display:flex;align-items:center;gap:4px;padding:8px 16px 0}
+.pt-seats{display:flex;align-items:center;gap:4px;padding:6px 16px;margin:12px 16px 0;background:var(--surf);border-radius:28px}
+.pt-seats .seatc.on{border-radius:20px;width:auto;padding:0 18px}
 .pt-seats b{font-size:14px;font-weight:500;margin-right:8px;color:var(--on-var)}
 .pt-sum{flex:1;text-align:left;font-size:14px;color:var(--on-var);padding-right:16px}
 .pt-in{display:flex;gap:8px;align-items:center;margin:0 0 12px}
@@ -811,7 +812,7 @@ function bumpPers(name,dl){const v=S.virtuals.find(x=>x.name===name);if(v){v.per
 function openOrder(name,pers){S.swp=null;S.smenu=null;S.order={name,pers};ord();S.screen='order';S.snack=null;S.dlg=null;S.sel=null;render()}
 const seatName=i=>i===0?'Compartido':'Asiento '+i;
 const itemTotal=it=>it.void?0:(it.total!=null?it.total:it.price*it.qty);
-const seatItems=s=>s.items.reduce((a,i)=>a+(i.void?0:i.qty),0);
+const seatItems=s=>s.items.reduce((a,i)=>a+(i.void?0:i.qty*(i.pato?i.pato.acts.length:1)),0);
 const kitchenList=o=>o.seats.flatMap((st,si)=>st.items.filter(i=>!i.sent&&!i.void).map(it=>({si,it})));
 const hhmm=t=>new Date(t).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
 const unsentCount=o=>o.seats.reduce((a,s)=>a+s.items.filter(i=>!i.sent).length,0);
@@ -934,7 +935,7 @@ function threeHTML(){
 }
 /* ---- La Fiesta del Pato · 4 actos con timer ---- */
 const PROD_SHORT=n=>n.replace(/ · Para \d/,'');
-function openPato(n){const o=ord();S.snack=null;S.pt={name:n,price:PROD[n].p,seat:o.cur,acts:[0,60,120,180],mods:[[],[],[],[]],sec:'pers',ma:0,inp:''};S.screen='pato';render()}
+function openPato(n){const o=ord();S.snack=null;S.pt={name:n,price:PROD[n].p,seat:o.cur,acts:[0,180,300,480],mods:[[],[],[],[]],sec:'pers',ma:0,inp:''};S.screen='pato';render()}
 const ptFoot=pt=>'Salida: '+pt.acts.map((d,i)=>ACTO[i]+' '+dsal(d)).join(' · ');
 function patoHTML(){
  const pt=S.pt,m=S.order,n=m.pers;
@@ -956,6 +957,7 @@ function patoHTML(){
  }
  return `<div class="screen">${top}${seats}<div class="pms-body" style="flex:1;min-height:0;display:flex;gap:12px;padding:12px 16px 16px"><div class="pms-rail"><div class="pms-h">Secciones</div>${tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${pt.sec==='mods'?'mods':''}" style="flex:1;min-width:0;display:flex;flex-direction:column;${pt.sec==='mods'?'':'padding:0;background:none'}">${cont}</div></div><div class="thf"><span class="pt-sum">${foot}</span><button class="pill filled" data-act="pt-ok" style="height:56px;padding:0 28px;font-size:16px">Agregar al ticket</button></div></div>`;
 }
+const ptBase=acts=>acts.map((a,i)=>`${ACTO[i]} · ${dsal(a.d)}`);
 function ptItem(pt){
  const mods=[];pt.acts.forEach((d,i)=>{mods.push(`${ACTO[i]} · ${dsal(d)}`);pt.mods[i].forEach(x=>mods.push(`${x} (${ACTO[i]})`))});
  return {base:pt.name,name:pt.name,price:pt.price,qty:1,mods,combo:true,pato:{acts:pt.acts.map((d,i)=>({d,mods:[...pt.mods[i]],st:'new'}))}};
@@ -1043,7 +1045,7 @@ function dlgHTML(){
     <div class="pm-scroll"><div class="gl" style="margin:16px 0 8px">Abreviaturas</div>
     <div class="pm-abr">${ABRL.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
   const dense=gs.some(g=>g.swap);
-  b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${S.order.name} · ${money(pmPrice(d))}${nop?' · sin personalización':''}${P0.sub?' · '+P0.sub:''}</small></div></div>
+  b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${S.order.name} · ${money(pmPrice(d))}${nop&&!P0.pato?' · sin personalización':''}${P0.pato?' · 4 actos':''}${P0.sub?' · '+P0.sub:''}</small></div></div>
   <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${nop?'':tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${dense?'dense':''} ${d.sec==='mods'?'mods':''}">${cont}</div></div>
   <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="pm-ok">${lab}</button></div>${swm}</div>`}
  if(d.t==='photo'){const p=PROD[d.name];return `<div class="photo" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':`<div class="ph-e">${ic('img',48)}<span>Este producto aún no tiene foto</span></div>`}<div class="ph-n">${d.name}</div><button class="ph-x" data-act="photo-close" aria-label="Cerrar">${ic('close')}</button></div>`}
@@ -1266,7 +1268,7 @@ stage.addEventListener('click',e=>{
    const o=ord(),it=o.seats[+d.i].items[+d.k];
    if(it&&(it.sent||it.void))break;
    if(it&&it.th){openThreeEdit(it,+d.i,+d.k);break}
-   if(it&&it.pato)break;
+   if(it&&it.pato){openNoPers(it,+d.i,+d.k);break}
    if(it&&!it.three&&PROD[it.base]&&!PROD[it.base].groups&&!PROD[it.base].three){openNoPers(it,+d.i,+d.k);break}
    if(it&&it.custom){const c=it.custom;S.dlg={t:'prod',mode:'edit',name:it.base,price:PROD[it.base].p,sel:{...c.sel},mm:{...(c.mm||{})},dm:{...(c.dm||{})},sw:{...(c.sw||{})},swm:null,pre:null,sec:'pers',qty:it.qty,si:+d.i,idx:+d.k};S.dlg.orig=pmKey(S.dlg);render()}
    break}
@@ -1285,7 +1287,7 @@ stage.addEventListener('click',e=>{
    if(x.mode==='edit'&&pmKey(x)===x.orig){S.dlg=null;render();break}
    const P=PROD[x.name],mods=(P.defMod?[P.defMod]:[]).concat(gs.map(g=>(g.pfx||'')+x.sel[g.id]),P.dm?DM.map(a=>a[0]).filter(n=>x.dm&&x.dm[n]):Object.entries(x.mm).map(([a,v])=>gs.length?a+' '+v:v+' '+a));
    const custom={sel:{...x.sel},mm:{...x.mm},dm:{...(x.dm||{})},sw:{...x.sw}},price=pmPrice(x);
-   if(x.mode==='edit'){const it=o.seats[x.si].items[x.idx];it.mods=mods;it.custom=custom;it.qty=x.qty;it.price=price;it.k=it.base+'|'+mods.join(',')}
+   if(x.mode==='edit'){const it=o.seats[x.si].items[x.idx];if(it.pato)mods.unshift(...ptBase(it.pato.acts));it.mods=mods;it.custom=custom;it.qty=x.qty;it.price=price;it.k=it.base+'|'+mods.join(',')}
    else addItem(o,x.si,{base:x.name,name:x.name,price,qty:x.qty,mods,custom});
    S.dlg=null;render();break}
   case 'pt-back':S.screen='order';S.pt=null;render();break;
