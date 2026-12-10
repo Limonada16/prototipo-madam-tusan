@@ -1143,7 +1143,7 @@ function enterMap(){
 }
 function startMapNow(quiet){ // sin login: entra directo al mapa con las mesas asignadas
  fresh();S.emp=S.employees['1234'];S.empCode='1234';S.employees['1234'].marked=NOW;
- [13,16,17,18].forEach(id=>S.tables[id].owner='me');
+ [13,16,17,18].forEach(id=>{S.tables[id].owner='me';if(S.tables[id].status==='res')S.tables[id].status='free'});
  enterMap();if(!quiet)snack('Turno iniciado · 4 mesas asignadas');render();
 }
 
@@ -1213,7 +1213,7 @@ stage.addEventListener('click',e=>{
   case 'confirm-review':S.dlg=null;render();break;
   case 'confirm-go':{
    const ids=[...S.pick];Object.keys(S.tables).forEach(id=>{if(S.tables[id].owner==='me')S.tables[id].owner=null});
-   ids.forEach(id=>{S.tables[id].owner='me'});
+   ids.forEach(id=>{const t=S.tables[id];t.owner='me';if(t.status==='res')t.status='free'});
    enterMap();
    snack(`Turno iniciado · ${ids.length} ${ids.length===1?'mesa asignada':'mesas asignadas'}`,{label:'Deshacer',act:'undo-turno',ms:6000});
    S.undo=()=>{ids.forEach(id=>S.tables[id].owner=null);S.pick=new Set(ids);S.screen='pick';S.snack=null};
