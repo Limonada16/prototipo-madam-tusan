@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#141218">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="POS Tusan">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>POS Madam Tusan · Prototipo</title>
@@ -31,6 +33,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:disabled{cursor:not-allowed}
 input{font:inherit;color:inherit}
 
+
+/* ---- modo app: instalar y pantalla completa ---- */
+#appbar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:9999;display:none;gap:8px;align-items:center;font:500 13px Roboto,system-ui,sans-serif}
+#appbar.on{display:flex}
+#appbar button{height:36px;padding:0 14px;border-radius:18px;background:var(--pri-cont);color:var(--on-pri-cont);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#appbar .x{width:36px;padding:0;background:var(--surf-top);color:var(--on-var)}
 /* ---- shell de la página ---- */
 .meta{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#a9a3b3}
 .meta b{color:#e6e0e9;font-weight:500}
@@ -505,6 +513,7 @@ input{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<div id="appbar"><button id="ab-fs" hidden>Pantalla completa</button><button id="ab-in" hidden>Instalar app</button><button class="x" id="ab-x" aria-label="Cerrar">×</button></div>
 
 <div id="rot"><svg viewBox="0 0 24 24"><path d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h1.5C23.44 4.84 18.29 0 12 0l-.66.03 3.81 3.81 1.33-1.32zm-6.25-.77c-.59-.59-1.54-.59-2.12 0L1.75 8.11c-.59.59-.59 1.54 0 2.12l12.02 12.02c.59.59 1.54.59 2.12 0l6.36-6.36c.59-.59.59-1.54 0-2.12L10.23 1.75zm4.6 19.44L2.81 9.17l6.36-6.36 12.02 12.02-6.36 6.36zm-7.31.29C4.25 19.94 1.91 16.76 1.55 13H.05C.56 19.16 5.71 24 12 24l.66-.03-3.81-3.81-1.33 1.32z"/></svg><div>Gira la tablet a horizontal<br><small style="color:#938f99">El prototipo está diseñado para 8″ en landscape</small></div></div>
 <div id="fit"><div id="stage"></div></div>
@@ -1423,6 +1432,34 @@ function lift(){
 }
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fit();lift()});document.addEventListener('focusin',()=>setTimeout(lift,250));document.addEventListener('focusout',()=>setTimeout(()=>{fit();lift()},150));fit();
+
+/* ---- modo app: pantalla completa, instalar, pantalla encendida ---- */
+(function(){
+ const bar=document.getElementById('appbar'),bf=document.getElementById('ab-fs'),bi=document.getElementById('ab-in'),bx=document.getElementById('ab-x');
+ const isApp=()=>matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const de=document.documentElement,canFs=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+ let ip=null,wl=null,dismissed=false;
+ function upd(){
+  const app=isApp()||isFs();
+  bf.hidden=app||!canFs;bi.hidden=app||!ip;
+  bar.classList.toggle('on',!dismissed&&!app&&(!bf.hidden||!bi.hidden));
+ }
+ async function lock(){
+  try{if(navigator.wakeLock&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}
+  try{if(isApp()||isFs())await screen.orientation.lock('landscape')}catch(e){}
+ }
+ bf.onclick=async()=>{try{await (de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):de.webkitRequestFullscreen());}catch(e){}lock();upd()};
+ bi.onclick=async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(e){}ip=null;upd()};
+ bx.onclick=()=>{dismissed=true;upd()};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;upd()});
+ addEventListener('appinstalled',()=>{ip=null;upd()});
+ document.addEventListener('fullscreenchange',()=>{upd();lock();setTimeout(fit,150)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lock()});
+ document.addEventListener('pointerdown',lock,{once:true});
+ matchMedia('(display-mode: fullscreen)').addEventListener&&matchMedia('(display-mode: fullscreen)').addEventListener('change',upd);
+ upd();lock();setTimeout(()=>{dismissed=true;upd()},12000);
+})();
 render();
 </script>
 </body>

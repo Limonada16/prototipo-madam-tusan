@@ -29,5 +29,12 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "./",
+ "description": "Prototipo del POS de toma de pedido de Madam Tusan para tablet",
+ "categories": [
+  "business",
+  "productivity"
+ ],
+ "prefer_related_applications": false
 }
