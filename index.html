@@ -465,6 +465,8 @@ input{font:inherit;color:inherit}
 .photo:before{content:'';position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
 .photo .ph-x{position:absolute;top:16px;right:16px;width:52px;height:40px;border-radius:20px;background:#d4c9ea;color:#2a2238;display:grid;place-items:center}
 .photo .ph-n{position:absolute;left:32px;bottom:28px;font-size:36px;line-height:44px;color:#fff}
+.photo.baked:before{display:none}
+.photo.baked .ph-x{top:20px;right:20px;width:52px;height:48px;background:transparent}
 .photo .ph-e{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;color:var(--on-var);font-size:14px;background:var(--surf)}
 .seatc{width:40px;height:40px;flex:none;margin:4px 6px;border:1px solid var(--outline-var);border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:500;letter-spacing:.1px;color:var(--on-var)}
 .seatc.on{background:var(--pri);color:var(--on-pri);border-color:var(--pri);border-radius:12px}
@@ -800,6 +802,8 @@ const MN=[
 ['Cafés',[['Espresso',10],['Americano',10],['Cortado',10]]]
 ];
 MN.forEach(([c,L])=>{CATP[c]=L.map(([n,p])=>{const o=PROD[n]||(PROD[n]={p});o.p=p;o.dm=true;return n})});
+/* foto de La Fiesta del Pato (Figma: «Foto de producto»): ya trae el nombre y el botón cerrar dibujados */
+['La Fiesta del Pato · Para 2','La Fiesta del Pato · Para 4'].forEach(n=>{if(PROD[n]){PROD[n].img='fiesta-pato.jpg';PROD[n].baked=true}});
 const TABS=[['Alcohol','Bebidas alcohólicas'],['NoAlc','Bebidas no alcohólicas'],['Alim','Alimentos']];
 const TABCATS={Alim:CATS,Alcohol:MA.map(x=>x[0]),NoAlc:MN.map(x=>x[0])};
 const ENT=[{n:'½ sopa Wantán',x:0},{n:'3 Siu Mais',x:0},{n:'3 Wantanes',x:0}];
@@ -1060,7 +1064,7 @@ function dlgHTML(){
   b=`<div class="dlg pm"><div class="topbar"><button class="iconbtn out" data-act="pm-close" aria-label="Volver">${ic('back')}</button><div class="ttl"><b>${d.name}</b><small>${S.order.name} · ${money(pmPrice(d))}${nop&&!P0.pato?' · sin personalización':''}${P0.pato?' · 4 actos':''}${P0.sub?' · '+P0.sub:''}</small></div></div>
   <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${nop?'':tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${dense?'dense':''} ${d.sec==='mods'?'mods':''}">${d.sec==='mods'?fld:''}${cont}</div></div>
   <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="pm-ok">${lab}</button></div>${swm}</div>`}
- if(d.t==='photo'){const p=PROD[d.name];return `<div class="photo" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':`<div class="ph-e">${ic('img',48)}<span>Este producto aún no tiene foto</span></div>`}<div class="ph-n">${d.name}</div><button class="ph-x" data-act="photo-close" aria-label="Cerrar">${ic('close')}</button></div>`}
+ if(d.t==='photo'){const p=PROD[d.name];return `<div class="photo${p.baked?' baked':''}" style="${p.img?`background-image:url('${p.img}')`:''}">${p.img?'':`<div class="ph-e">${ic('img',48)}<span>Este producto aún no tiene foto</span></div>`}${p.baked?'':`<div class="ph-n">${d.name}</div>`}<button class="ph-x" data-act="photo-close" aria-label="Cerrar">${p.baked?'':ic('close')}</button></div>`}
  return `<div class="scrim${(d.t==='prod'||d.t==='tmod')?' pmscr':''}" data-act="scrim">${b}</div>`;
 }
 const snackHTML=()=>S.snack?`<div class="snack ${S.snack.err?'err':''}"><span>${S.snack.text}</span>${S.snack.label?`<button data-act="${S.snack.act}">${S.snack.label}</button>`:''}</div>`:'';
