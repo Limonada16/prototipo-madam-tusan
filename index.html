@@ -801,7 +801,8 @@ const DELAYS=[0,60,120,180,300,480];
 const dlab=d=>d===0?'Al instante':d+' s';
 const dsal=d=>d===0?'al instante':d+' s';
 const PREMOD=['86','85','ON SIDE','OUT FIRST','PLAIN',"DON'T MAKE",'TO GO','ONLY','ADD','VER SERVER'];
-const ABR=[['SALSA TAM','Salsa tamarindo'],['AJI','Ají'],['MIEL','Miel'],['SOYA','Salsa de soya'],['KION','Kión'],['CEBOLLA CH','Cebolla china'],['TAUSI','Tausí'],['LIMON','Limón'],['CHILI OIL','Aceite de ají'],['AGRIDULCE','Salsa agridulce'],['VINAGRE','Vinagre'],['SESAMO','Ajonjolí']];
+const ABR=[['AJI','Ají'],['LIMON','Limón'],['SILLAO','Salsa de soya'],['SESAMO','Ajonjolí'],['KION','Kión'],['SALSA TAM','Salsa tamarindo'],['CEB CHINA','Cebolla china'],['MIEL','Miel'],['CEL','Apio'],['F TORT','Tortilla de harina'],['ROOMS','Champiñones'],['CK','Pollo'],['BEEF','Carne'],['QUESO','Queso'],['HS','Hot sauce'],['HM','Honey mustard'],['HC','Honey chipotle'],['BC','Blue cheese'],['SNS AIOLI','Sweet n’ smoke aioli'],['SC','Sour cream'],['KETCHUP','Ketchup'],['MAYO','Mayonesa'],['P','Pickles'],['MUST','Mostaza'],['L','Lechuga'],['T','Tomate'],['O','Cebolla']];
+const ABRB=[['HIELO','Hielo'],['SAL','Sal'],['AZUCAR','Azúcar'],['LIMON','Limón'],['ROCKS','En las rocas'],['SECO','Seco'],['OREO','Oreo'],['GRANADINA','Granadina'],['EQUAL','Endulzante'],['FROZEN','Frozen'],['DULCE','Dulce'],['PERFECTO','Perfecto'],['CUP','Vaso'],['PREPARAR','Preparar']];
 const pmKey=d=>JSON.stringify([Object.entries(d.sel).sort(),Object.entries(d.mm).sort(),Object.entries(d.sw||{}).sort(),Object.keys(d.dm||{}).sort(),d.codes||[]]);
 const pmPrice=d=>d.price+Object.values(d.sw||{}).reduce((a,n)=>a+swX(n),0);
 const money=n=>'S/ '+Number(n).toFixed(2);
@@ -951,9 +952,9 @@ function patoHTML(){
  }else{
   const ml=pt.mods[pt.ma];
   cont=`<div class="pco" style="margin:0 0 16px">${ACTO.map((a,i)=>`<button class="fc ${pt.ma===i?'on':''}" data-act="pt-ma" data-a="${i}">${pt.ma===i?ic('check',18):''}${a}</button>`).join('')}</div>
-  <div class="pt-in"><input id="ptin" placeholder="Ej.: O 86, GUAC ADD" autocomplete="off" value="${pt.inp.replace(/"/g,'&quot;')}"><button class="pt-add" data-act="pt-madd" aria-label="Agregar">${ic('add',24)}</button></div>
-  <div class="pt-help">Escribe abreviatura + modificador y toca + para agregarlo</div>
-  <div class="pco">${ml.map((x,j)=>`<button class="fc on" data-act="pt-mrm" data-j="${j}">${x}${ic('close',18)}</button>`).join('')}</div>`;
+  <div class="pt-in"><input id="ptin" placeholder="Ej.: ADD AJI, 86 KION" autocomplete="off" value="${pt.inp.replace(/"/g,'&quot;')}"><button class="pt-add" data-act="pt-madd" aria-label="Agregar">${ic('add',24)}</button></div>
+  <div class="pt-help">Elige modificador + abreviatura o escribe el código y toca + para agregarlo al acto</div>
+  <div class="pco" style="margin-bottom:12px">${ml.map((x,j)=>`<button class="fc on" data-act="pt-mrm" data-j="${j}">${x}${ic('close',18)}</button>`).join('')}</div><div class="pm-scroll" style="margin-top:0"><div class="pm-pre">${PREMOD.map(v=>`<button class="pc ${pt.pre===v?'on':''}" data-act="pt-pre" data-v="${v}">${v}</button>`).join('')}</div><div class="gl" style="margin:12px 0 8px">Abreviaturas</div><div class="pm-abr">${ABR.map(([a,n])=>`<button class="ab" data-act="pt-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
   foot='Modificadores: '+pt.mods.map((l,i)=>ACTO[i]+' '+(l.length?l.join(', '):'ninguno')).join(' · ');
  }
  return `<div class="screen">${top}${seats}<div class="pms-body" style="flex:1;min-height:0;display:flex;gap:12px;padding:12px 16px 16px"><div class="pms-rail"><div class="pms-h">Secciones</div>${tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${pt.sec==='mods'?'mods':''}" style="flex:1;min-width:0;display:flex;flex-direction:column;${pt.sec==='mods'?'':'padding:0;background:none'}">${cont}</div></div><div class="thf"><span class="pt-sum">${foot}</span><button class="pill filled" data-act="pt-ok" style="height:56px;padding:0 28px;font-size:16px">Agregar al ticket</button></div></div>`;
@@ -1032,7 +1033,7 @@ function dlgHTML(){
   <div class="pms-body"><div class="pms-rail"><div class="pms-h">Secciones</div>${tab('pers','Personalización','edit')}${tab('mods','Modificadores','list')}</div><div class="pm-cont pms-cont ${d.sec==='mods'?'mods':''}">${cont}</div></div>
   <div class="foot"><button class="tb" data-act="pm-close" style="padding:10px 24px">Cerrar</button><button class="pill filled" style="height:56px;min-width:165px;justify-content:center;padding:0 32px;font-size:16px" data-act="tm-ok">Agregar</button></div></div>`}
  if(d.t==='prod'){
-  const P0=PROD[d.name],gs=P0.groups||[],nop=!P0.groups,ABRL=P0.abr||ABR,done=gs.every(g=>d.sel[g.id]),miss=gs.find(g=>!d.sel[g.id]),sw=d.sw||{};
+  const P0=PROD[d.name],gs=P0.groups||[],nop=!P0.groups,ABRL=P0.dm?ABRB:ABR,done=gs.every(g=>d.sel[g.id]),miss=gs.find(g=>!d.sel[g.id]),sw=d.sw||{};
   const ok=done&&(d.mode!=='edit'||pmKey(d)!==d.orig);
   const lab=d.mode==='edit'?'Guardar cambios':(P0.lab||'Agregar');
   const tg=v=>`<span class="tag ${v?'':'req'}">${v?'Completo':'Obligatorio'}</span>`;
@@ -1041,10 +1042,9 @@ function dlgHTML(){
   const swm=d.swm?`<div class="swm"><div class="sq">${ic('search')}<input id="swq" placeholder="Buscar side" autocomplete="off"></div><div class="sl">${SWAP.map(([n,x])=>`<button class="so ${sw[d.swm]===n?'on':''}" data-act="pm-swpick" data-v="${n}" data-f="${n.toLowerCase()}"><i></i>${n}${x?`<small>+ ${money(x)}</small>`:''}</button>`).join('')}</div></div>`:'';
   const cont=d.sec==='pers'
    ?gs.map(g=>`<div class="pm-g"><div class="gl ${d.err&&!d.sel[g.id]?'er':''}">${g.l}${tg(d.sel[g.id])}${d.err&&!d.sel[g.id]?'<span class="em">Elige una opción</span>':''}</div><div class="ocs">${g.o.map(v=>`<button class="oc ${d.sel[g.id]===v&&!sw[g.id]?'on':''}" data-act="pm-opt" data-g="${g.id}" data-v="${v}">${v}</button>`).join('')}</div>${swc(g)}</div>`).join('')
-   :P0.dm?`<div class="gl" style="margin:0 0 12px">Modificadores de bebidas</div><div class="pm-scroll" style="margin-top:0"><div class="dmg">${DM.map(([a,n])=>`<button class="dm ${d.dm&&d.dm[a]?'on':''}" data-act="pm-dm" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`
    :`<div class="pm-pre">${PREMOD.map(v=>`<button class="pc ${d.pre===v?'on':''}" data-act="pm-pre" data-v="${v}">${v}</button>`).join('')}</div>
     <div class="pm-scroll"><div class="gl" style="margin:16px 0 8px">Abreviaturas</div>
-    <div class="pm-abr">${ABRL.map(([a,n])=>d.mm[a]?`<button class="ab mod" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${d.mm[a]}</small></button>`:`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
+    <div class="pm-abr">${ABRL.map(([a,n])=>`<button class="ab" data-act="pm-abr" data-v="${a}"><b>${a}</b><small>${n}</small></button>`).join('')}</div></div>`;
   const chips=[...(d.codes||[]).map((c,i)=>`<button class="fc on" data-act="pm-crm" data-t="c" data-i="${i}">${c}${ic('close',18)}</button>`),...Object.entries(d.mm||{}).map(([a,v])=>`<button class="fc on" data-act="pm-crm" data-t="m" data-i="${a}">${gs.length?a+' '+v:v+' '+a}${ic('close',18)}</button>`)].join('');
   const fld=`<div class="pt-in"><input id="cin" placeholder="Escribe o arma el código con los atajos" autocomplete="off" value="${(d.cin||'').replace(/"/g,'&quot;')}"><button class="pt-add" data-act="pm-cadd" aria-label="Agregar código">${ic('add',24)}</button></div>${chips?`<div class="pco" style="margin:0 0 12px">${chips}</div>`:''}`;
   const dense=gs.some(g=>g.swap);
@@ -1282,10 +1282,10 @@ stage.addEventListener('click',e=>{
   case 'photo-close':S.dlg=null;render();break;
   case 'pm-sec':S.dlg.sec=d.v;render();break;
   case 'pm-dm':{const x=S.dlg;x.dm=x.dm||{};if(x.dm[d.v])delete x.dm[d.v];else x.dm[d.v]=1;render();break}
-  case 'pm-cadd':{const x=S.dlg,v=(x.cin||'').trim().toUpperCase();if(v){(x.codes=x.codes||[]).push(v);x.cin=''}render();break}
+  case 'pm-cadd':{const x=S.dlg,v=(x.cin||'').trim().toUpperCase();if(v){(x.codes=x.codes||[]).push(v);x.cin='';x.pre=null}render();break}
   case 'pm-crm':{const x=S.dlg;if(d.t==='c')x.codes.splice(+d.i,1);else delete x.mm[d.i];render();break}
-  case 'pm-pre':S.dlg.pre=S.dlg.pre===d.v?null:d.v;render();break;
-  case 'pm-abr':{const x=S.dlg;if(x.pre){x.mm[d.v]=x.pre;x.pre=null}else if(x.mm[d.v])delete x.mm[d.v];render();break}
+  case 'pm-pre':{const x=S.dlg;if(x.pre===d.v){x.pre=null;x.cin=''}else{x.pre=d.v;x.cin=d.v+' '}render();break}
+  case 'pm-abr':{const x=S.dlg;x.cin=((x.cin||'').trim()+' '+d.v).trim();x.pre=null;render();break}
   case 'pm-close':S.dlg=null;render();break;
   case 'pm-ok':{
    const x=S.dlg,o=ord(),gs=PROD[x.name].groups||[];
@@ -1301,7 +1301,9 @@ stage.addEventListener('click',e=>{
   case 'pt-sec':S.pt.sec=d.v;render();break;
   case 'pt-delay':S.pt.acts[+d.a]=+d.v;render();break;
   case 'pt-ma':S.pt.ma=+d.a;render();break;
-  case 'pt-madd':{const pt=S.pt,v=(pt.inp||'').trim().toUpperCase();if(v){pt.mods[pt.ma].push(v);pt.inp=''}render();break}
+  case 'pt-pre':{const pt=S.pt;if(pt.pre===d.v){pt.pre=null;pt.inp=''}else{pt.pre=d.v;pt.inp=d.v+' '}render();break}
+  case 'pt-abr':{const pt=S.pt;pt.inp=((pt.inp||'').trim()+' '+d.v).trim();pt.pre=null;render();break}
+  case 'pt-madd':{const pt=S.pt,v=(pt.inp||'').trim().toUpperCase();if(v){pt.mods[pt.ma].push(v);pt.inp='';pt.pre=null}render();break}
   case 'pt-mrm':S.pt.mods[S.pt.ma].splice(+d.j,1);render();break;
   case 'pt-ok':{const pt=S.pt,o=ord(),tg=pt.seat===0?o.seats.map((_,i)=>i).filter(i=>i>0):[pt.seat];
    tg.forEach(si=>o.seats[si].items.push({...ptItem(pt),k:pt.name+'|'+Date.now()+'|'+si}));
